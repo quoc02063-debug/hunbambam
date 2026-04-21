@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Game Né Vật Pro</title>
+</head>
+<body style="margin:0; overflow:hidden; background:black;">
+
+<canvas id="game"></canvas>
+
+<script>
+let canvas = document.getElementById("game");
+let ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let player = {
+    x: canvas.width / 2,
+    y: canvas.height - 60,
+    size: 30,
+    speed: 30
+};
+
+let objects = [];
+let score = 0;
+let speed = 3;
+
+// điều khiển
+document.addEventListener("keydown", function(e) {
+    if (e.key === "ArrowLeft") player.x -= player.speed;
+    if (e.key === "ArrowRight") player.x += player.speed;
+});
+
+// tạo vật rơi
+function spawn() {
+    objects.push({
+        x: Math.random() * (canvas.width - 20),
+        y: 0,
+        size: 20
+    });
+}
+
+// game loop
+function update() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // player
+    ctx.fillStyle = "lime";
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+
+    // vật rơi
+    ctx.fillStyle = "red";
+    for (let i = 0; i < objects.length; i++) {
+        let o = objects[i];
+        o.y += speed;
+        ctx.fillRect(o.x, o.y, o.size, o.size);
+
+        // va chạm
+        if (
+            o.x < player.x + player.size &&
+            o.x + o.size > player.x &&
+            o.y < player.y + player.size &&
+            o.y + o.size > player.y
+        ) {
+            alert("💀 Thua! Điểm: " + score);
+            location.reload();
+        }
+
+        if (o.y > canvas.height) {
+            score++;
+            objects.splice(i, 1);
+        }
+    }
+
+    // tăng độ khó
+    if (score % 5 === 0 && score > 0) {
+        speed += 0.01;
+    }
+
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.fillText("Score: " + score, 20, 30);
+
+    requestAnimationFrame(update);
+}
+
+setInterval(spawn, 800);
+update();
+</script>
+
+</body>
+</html>
